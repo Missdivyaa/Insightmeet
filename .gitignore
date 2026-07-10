@@ -9,6 +9,6 @@ __pycache__/
 chroma_db/
 
 *.pdf
-*.txt
+!requirements.txt
 
 .streamlit/secrets.toml

@@ -1,0 +1,34 @@
+1. audio_processor
+PROCESS : vedio/url -> convert to wav -> chunk ->send to whisper
+yt-dlp : u can refer its repo and chatgpt
+
+AudioSegment : is the core class in PyDub. It is used to load, manipulate, and export audio data. 
+PyDub works with .wav files natively. To read or write other formats like .mp3, you must install FFmpeg on your system
+
+
+
+
+2. core/transcriber.py
+PURPOSE
+
+Runs OpenAI Whisper locally to convert audio chunks into text
+
+WHAT THIS FILE DOES
+Loads the Whisper model once into memory (tiny/small/medium/large)
+Transcribes each audio chunk one by one
+Supports translate mode — converts Hindi speech directly to English text
+Combines all chunk transcripts into one single clean transcript
+Model size is configurable via .env — balances speed vs accuracy
+
+for translation -
+sarvam is paid for free can only take 30 ms part and isse api calls bdh jyenngi which is not good  
+whisper is free
+
+SARVAM AI : "To use Sarvam AI, we need to create an endpoint, An endpoint is simply a URL that performs a specific task."
+EX- https://api.sarvam.ai/speech-to-text {Think of it as a door through which requests enter a system.}
+
+
+RunnablePassthrough() : Mostly for building chains. Take input as-is and pass it forward
+RunnableLambda() : 
+
+
