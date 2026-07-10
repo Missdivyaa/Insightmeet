@@ -1,4 +1,5 @@
 import streamlit as st
+
 import time
 from dotenv import load_dotenv
 from utils.audio_processor import process_input
@@ -379,28 +380,34 @@ if run_btn:
             with progress_placeholder.container():
                 st.info("⚙️ Pipeline running — see sidebar for live status…")
 
+            # Audio
             update_step("audio", "active")
             chunks = process_input(source)
             update_step("audio", "done")
 
+            # Transcription
             update_step("transcript", "active")
             transcript = transcribe_all(chunks, language)
             update_step("transcript", "done")
 
+            # Title
             update_step("title", "active")
             title = generate_title(transcript)
             update_step("title", "done")
 
+            # Summary
             update_step("summary", "active")
             summary = summarize(transcript)
             update_step("summary", "done")
 
+            # Extraction
             update_step("extract", "active")
-            action_items  = extract_action_items(transcript)
-            decisions     = extract_key_decisions(transcript)
-            questions     = extract_questions(transcript)
+            action_items = extract_action_items(transcript)
+            decisions = extract_key_decisions(transcript)
+            questions = extract_questions(transcript)
             update_step("extract", "done")
 
+            # RAG
             update_step("rag", "active")
             rag_chain = build_rag_chain(transcript)
             update_step("rag", "done")
@@ -414,18 +421,26 @@ if run_btn:
                 "open_questions": questions,
                 "rag_chain": rag_chain,
             }
+
             st.session_state.pipeline_done = True
+
             progress_placeholder.success("✅ Analysis complete!")
+
             time.sleep(0.5)
+
             progress_placeholder.empty()
+
             st.rerun()
 
         except Exception as e:
-            for k in ["audio","transcript","title","summary","extract","rag"]:
+            
+            for k in ["audio", "transcript", "title", "summary", "extract", "rag"]:
                 if st.session_state.pipeline_steps.get(k) == "active":
                     st.session_state.pipeline_steps[k] = "pending"
-            progress_placeholder.error(f"❌ Error: {e}")
 
+            progress_placeholder.error(f"❌ {type(e).__name__}: {e}")
+            st.exception(e)
+        
 # ── Results ──────────────────────────────────────────────────────────────────────
 if st.session_state.result:
     r = st.session_state.result
