@@ -7,6 +7,11 @@ __pycache__/
 *.pyc
 
 chroma_db/
+downloads/
+vector_db/
+*.wav
+*.mp3
+*.mp4
 
 *.pdf
 !requirements.txt

@@ -12,8 +12,8 @@ load_dotenv()
 
 # ─── Page Config ────────────────────────────────────────────────────────────────
 st.set_page_config(
-    page_title="AI Video Assistant",
-    page_icon="🎬",
+    page_title="InsightMeet — AI Meeting Intelligence",
+    page_icon="◆",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -21,286 +21,297 @@ st.set_page_config(
 # ─── Custom CSS ─────────────────────────────────────────────────────────────────
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
-/* ── Root Variables ── */
+/* ── Root Variables — "Ink & Gold" premium palette ── */
 :root {
-    --bg: #0a0a0f;
-    --surface: #111118;
-    --surface-2: #1a1a25;
-    --border: #2a2a3a;
-    --accent: #7c3aed;
-    --accent-glow: #9f67ff;
-    --accent-2: #06b6d4;
-    --text: #e8e8f0;
-    --text-muted: #7070a0;
-    --success: #10b981;
-    --warning: #f59e0b;
-    --danger: #ef4444;
+    --bg: #08090d;
+    --surface: #0f1116;
+    --surface-2: #161923;
+    --surface-3: #1d2130;
+    --border: #262b3a;
+    --border-soft: #1a1e2a;
+    --gold: #f0b93d;
+    --gold-soft: rgba(240, 185, 61, 0.12);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.12);
+    --violet: #9d8cff;
+    --violet-soft: rgba(157, 140, 255, 0.12);
+    --text: #eef0f5;
+    --text-muted: #8991a6;
+    --text-faint: #565d70;
+    --danger: #f87171;
 }
 
 /* ── Global Reset ── */
 html, body, [class*="css"] {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'Inter', sans-serif;
     background-color: var(--bg) !important;
     color: var(--text) !important;
 }
 
 .stApp {
-    background: var(--bg) !important;
+    background:
+        radial-gradient(ellipse 900px 500px at 15% -5%, rgba(240,185,61,0.06), transparent 60%),
+        radial-gradient(ellipse 900px 500px at 90% 10%, rgba(157,140,255,0.05), transparent 60%),
+        var(--bg) !important;
 }
 
-/* Animated grid background */
-.stApp::before {
-    content: '';
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background-image:
-        linear-gradient(rgba(124, 58, 237, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(124, 58, 237, 0.03) 1px, transparent 1px);
-    background-size: 40px 40px;
-    pointer-events: none;
-    z-index: 0;
+[data-testid="stAppViewContainer"] > .main .block-container {
+    padding-top: 2.5rem;
+    max-width: 1180px;
 }
 
 /* ── Sidebar ── */
 [data-testid="stSidebar"] {
     background: var(--surface) !important;
-    border-right: 1px solid var(--border) !important;
+    border-right: 1px solid var(--border-soft) !important;
+}
+[data-testid="stSidebar"] > div:first-child { padding-top: 1.5rem; }
+[data-testid="stSidebar"] * { color: var(--text) !important; }
+
+/* Sidebar brand */
+.brand-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.15rem; }
+.brand-mark {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--gold), #c98f1f);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.1rem; color: #1a1300;
+    flex-shrink: 0;
+}
+.brand-word {
+    font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.01em;
+}
+.brand-word span { color: var(--gold); }
+.brand-tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--text-faint);
+    letter-spacing: 0.14em; text-transform: uppercase; margin: 0.35rem 0 1.4rem 0;
 }
 
-[data-testid="stSidebar"] * {
-    color: var(--text) !important;
+.side-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--text-faint); margin: 1.1rem 0 0.5rem 0;
 }
 
 /* ── Headings ── */
-h1, h2, h3, h4, h5, h6 {
-    font-family: 'Syne', sans-serif !important;
-    color: var(--text) !important;
-}
+h1, h2, h3, h4, h5, h6 { font-family: 'Fraunces', serif !important; color: var(--text) !important; }
 
-/* ── Hero Title ── */
-.hero-title {
-    font-family: 'Syne', sans-serif;
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    font-weight: 800;
-    line-height: 1.1;
-    margin: 0;
-    background: linear-gradient(135deg, #ffffff 0%, var(--accent-glow) 50%, var(--accent-2) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+/* ── Header bar ── */
+.topbar { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.4rem; }
+.eyebrow {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 500;
+    color: var(--gold); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.6rem;
 }
+.headline {
+    font-family: 'Fraunces', serif; font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+    font-weight: 700; line-height: 1.08; margin: 0; color: var(--text);
+}
+.subhead {
+    font-family: 'Inter', sans-serif; font-size: 0.95rem; color: var(--text-muted);
+    margin-top: 0.6rem; max-width: 560px; line-height: 1.6;
+}
+.status-pill {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.35rem 0.8rem; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--text-muted);
+    white-space: nowrap; margin-top: 0.3rem;
+}
+.status-pill .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 6px var(--emerald); }
 
-.hero-sub {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    margin-top: 0.5rem;
+.hr-fade { height: 1px; border: none; margin: 1.7rem 0;
+    background: linear-gradient(90deg, transparent, var(--border), transparent); }
+
+/* ── Stat chips ── */
+.stat-row { display: flex; gap: 0.9rem; margin: 1.2rem 0 0.4rem 0; flex-wrap: wrap; }
+.stat-chip {
+    flex: 1; min-width: 140px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 0.85rem 1.1rem;
 }
+.stat-chip .stat-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--text-faint); margin-bottom: 0.3rem;
+}
+.stat-chip .stat-value { font-family: 'Fraunces', serif; font-size: 1.3rem; font-weight: 600; color: var(--text); }
+.stat-chip.gold .stat-value { color: var(--gold); }
+.stat-chip.emerald .stat-value { color: var(--emerald); }
+.stat-chip.violet .stat-value { color: var(--violet); }
+
+/* ── Session banner ── */
+.banner {
+    background: linear-gradient(135deg, var(--surface-2), var(--surface));
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 1.6rem 1.8rem; position: relative; overflow: hidden; margin-top: 1.4rem;
+}
+.banner::after {
+    content: ''; position: absolute; top: -40%; right: -10%; width: 260px; height: 260px;
+    background: radial-gradient(circle, rgba(240,185,61,0.10), transparent 70%);
+    pointer-events: none;
+}
+.banner-eyebrow {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--text-faint); margin-bottom: 0.5rem;
+}
+.banner-title { font-family: 'Fraunces', serif; font-size: 1.55rem; font-weight: 700; color: var(--text); line-height: 1.25; }
 
 /* ── Cards ── */
 .card {
-    background: var(--surface);
+    background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.5rem;
+    border-radius: 14px;
+    padding: 1.5rem 1.6rem;
     margin-bottom: 1rem;
-    position: relative;
-    overflow: hidden;
-    transition: border-color 0.2s;
 }
-
-.card:hover {
-    border-color: var(--accent);
-}
-
-.card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0;
-    width: 3px; height: 100%;
-    background: linear-gradient(180deg, var(--accent), var(--accent-2));
-}
-
 .card-title {
-    font-family: 'Syne', sans-serif;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    margin-bottom: 0.75rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 0.9rem;
+    display: flex; align-items: center; gap: 0.5rem;
 }
+.card-content { font-size: 0.92rem; line-height: 1.75; color: var(--text); }
 
-.card-content {
-    font-size: 0.875rem;
-    line-height: 1.7;
-    color: var(--text);
-}
-
-/* ── Accent Badge ── */
+/* ── Badges ── */
 .badge {
-    display: inline-block;
-    padding: 0.2rem 0.6rem;
-    border-radius: 4px;
-    font-size: 0.65rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    display: inline-block; padding: 0.28rem 0.75rem; border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
 }
+.badge-gold    { background: var(--gold-soft);    color: var(--gold);    border: 1px solid rgba(240,185,61,0.28); }
+.badge-emerald { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(52,211,153,0.28); }
+.badge-violet  { background: var(--violet-soft);  color: var(--violet);  border: 1px solid rgba(157,140,255,0.28); }
 
-.badge-purple { background: rgba(124,58,237,0.2); color: var(--accent-glow); border: 1px solid rgba(124,58,237,0.3); }
-.badge-cyan   { background: rgba(6,182,212,0.15); color: var(--accent-2);    border: 1px solid rgba(6,182,212,0.3); }
-.badge-green  { background: rgba(16,185,129,0.15); color: var(--success);    border: 1px solid rgba(16,185,129,0.3); }
-
-/* ── Input & Buttons ── */
+/* ── Inputs ── */
 .stTextInput > div > div > input,
 .stSelectbox > div > div {
-    background: var(--surface-2) !important;
+    background: var(--surface-3) !important;
     border: 1px solid var(--border) !important;
-    border-radius: 8px !important;
+    border-radius: 9px !important;
     color: var(--text) !important;
-    font-family: 'JetBrains Mono', monospace !important;
+    font-family: 'Inter', sans-serif !important;
 }
-
 .stTextInput > div > div > input:focus {
-    border-color: var(--accent) !important;
-    box-shadow: 0 0 0 2px rgba(124,58,237,0.2) !important;
+    border-color: var(--gold) !important;
+    box-shadow: 0 0 0 3px rgba(240,185,61,0.15) !important;
 }
+label, .stTextInput label, .stSelectbox label { color: var(--text-muted) !important; font-size: 0.78rem !important; }
 
+/* ── Buttons ── */
 .stButton > button {
-    background: linear-gradient(135deg, var(--accent), #5b21b6) !important;
-    color: white !important;
+    background: linear-gradient(135deg, var(--gold), #c98f1f) !important;
+    color: #1a1300 !important;
     border: none !important;
-    border-radius: 8px !important;
-    font-family: 'Syne', sans-serif !important;
+    border-radius: 9px !important;
+    font-family: 'Inter', sans-serif !important;
     font-weight: 700 !important;
-    font-size: 0.875rem !important;
-    letter-spacing: 0.05em !important;
-    padding: 0.6rem 1.5rem !important;
+    font-size: 0.86rem !important;
+    padding: 0.65rem 1.4rem !important;
     transition: all 0.2s !important;
-    text-transform: uppercase !important;
 }
-
 .stButton > button:hover {
     transform: translateY(-1px) !important;
-    box-shadow: 0 8px 25px rgba(124,58,237,0.4) !important;
+    box-shadow: 0 10px 28px rgba(240,185,61,0.28) !important;
 }
-
-/* Secondary button */
 .stButton > button[kind="secondary"] {
-    background: var(--surface-2) !important;
+    background: var(--surface-3) !important;
+    color: var(--text) !important;
     border: 1px solid var(--border) !important;
 }
 
-/* ── Progress / Status ── */
-.status-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    background: var(--surface-2);
-    border-radius: 8px;
-    margin: 0.4rem 0;
+/* ── Tabs (results navigation) ── */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 0.3rem; background: var(--surface-2); padding: 0.35rem; border-radius: 12px;
     border: 1px solid var(--border);
-    font-size: 0.8rem;
+}
+.stTabs [data-baseweb="tab"] {
+    height: 2.5rem; border-radius: 8px; color: var(--text-muted) !important;
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.85rem;
+    background: transparent;
+}
+.stTabs [aria-selected="true"] {
+    background: var(--surface-3) !important; color: var(--gold) !important;
+}
+.stTabs [data-baseweb="tab-highlight"] { background: var(--gold) !important; }
+.stTabs [data-baseweb="tab-panel"] { padding-top: 1.3rem; }
+
+/* ── Expander ── */
+[data-testid="stExpander"] {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
 }
 
-.status-dot {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    flex-shrink: 0;
+/* ── Progress / Pipeline stepper ── */
+.stepper { display: flex; flex-direction: column; gap: 0; margin-top: 0.3rem; }
+.step-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0; position: relative; }
+.step-row:not(:last-child)::before {
+    content: ''; position: absolute; left: 10px; top: 28px; width: 1px; height: 22px;
+    background: var(--border);
 }
-
-.dot-active   { background: var(--accent-glow); box-shadow: 0 0 8px var(--accent-glow); animation: pulse 1.5s infinite; }
-.dot-done     { background: var(--success); }
-.dot-pending  { background: var(--border); }
-
-@keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50%       { opacity: 0.4; }
+.step-dot {
+    width: 21px; height: 21px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 0.65rem;
+    border: 1px solid var(--border); background: var(--surface-3); z-index: 1;
 }
+.step-active { border-color: var(--gold) !important; box-shadow: 0 0 8px rgba(240,185,61,0.4); animation: pulse 1.4s infinite; }
+.step-done   { background: var(--emerald-soft) !important; border-color: var(--emerald) !important; color: var(--emerald); }
+.step-label  { font-size: 0.8rem; color: var(--text-muted); }
+.step-label.on { color: var(--text); }
+
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 
 /* ── Chat ── */
 .chat-container {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.25rem;
-    max-height: 420px;
-    overflow-y: auto;
-    margin-bottom: 1rem;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 1.3rem; max-height: 440px; overflow-y: auto; margin-bottom: 1rem;
 }
-
-.chat-msg {
-    margin-bottom: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
+.chat-msg { margin-bottom: 1.1rem; display: flex; gap: 0.6rem; }
+.chat-msg.me { flex-direction: row-reverse; }
+.chat-avatar {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; font-weight: 700;
 }
-
-.chat-label {
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-}
-
+.avatar-me  { background: var(--gold-soft);    color: var(--gold); }
+.avatar-bot { background: var(--violet-soft);  color: var(--violet); }
 .chat-bubble {
-    display: inline-block;
-    padding: 0.6rem 1rem;
-    border-radius: 10px;
-    font-size: 0.85rem;
-    line-height: 1.6;
-    max-width: 90%;
+    padding: 0.65rem 1rem; border-radius: 12px; font-size: 0.87rem; line-height: 1.6; max-width: 80%;
 }
-
-.user-label  { color: var(--accent-glow); }
-.bot-label   { color: var(--accent-2); }
-
-.user-bubble { background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.25); align-self: flex-end; }
-.bot-bubble  { background: rgba(6,182,212,0.1);  border: 1px solid rgba(6,182,212,0.2);   align-self: flex-start; }
-
-/* ── Divider ── */
-hr {
-    border: none !important;
-    border-top: 1px solid var(--border) !important;
-    margin: 1.5rem 0 !important;
-}
+.bubble-me  { background: var(--gold-soft);    border: 1px solid rgba(240,185,61,0.22); }
+.bubble-bot { background: var(--violet-soft);  border: 1px solid rgba(157,140,255,0.22); }
 
 /* ── Transcript box ── */
 .transcript-box {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 1.25rem;
-    font-size: 0.82rem;
-    line-height: 1.8;
-    max-height: 300px;
-    overflow-y: auto;
-    color: var(--text-muted);
-    white-space: pre-wrap;
-    word-break: break-word;
+    background: var(--surface-3); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1.3rem; font-size: 0.85rem; line-height: 1.85; max-height: 420px; overflow-y: auto;
+    color: var(--text-muted); white-space: pre-wrap; word-break: break-word;
 }
 
-/* ── Stale Streamlit elements ── */
-.stProgress > div > div > div { background: var(--accent) !important; }
-.stSpinner > div { border-top-color: var(--accent) !important; }
-[data-testid="stMarkdownContainer"] p { color: var(--text) !important; }
-label { color: var(--text-muted) !important; font-size: 0.8rem !important; }
+/* ── Empty state "how it works" ── */
+.how-card {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 1.4rem; text-align: left; height: 100%;
+}
+.how-num {
+    width: 30px; height: 30px; border-radius: 8px; background: var(--gold-soft); color: var(--gold);
+    display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif;
+    font-weight: 700; margin-bottom: 0.8rem;
+}
+.how-title { font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.02rem; margin-bottom: 0.35rem; }
+.how-body { font-size: 0.82rem; color: var(--text-muted); line-height: 1.55; }
 
-/* scrollbar */
+/* ── Alerts ── */
+[data-testid="stAlert"] { background: var(--surface-2) !important; border: 1px solid var(--border) !important; border-radius: 10px !important; }
+
+/* ── Misc ── */
+hr { border: none !important; border-top: 1px solid var(--border) !important; margin: 1.5rem 0 !important; }
+.stProgress > div > div > div { background: var(--gold) !important; }
+.stSpinner > div { border-top-color: var(--gold) !important; }
+[data-testid="stMarkdownContainer"] p { color: var(--text) !important; }
+
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+::-webkit-scrollbar-thumb:hover { background: var(--gold); }
 </style>
 """, unsafe_allow_html=True)
 
@@ -316,50 +327,71 @@ for key, default in {
         st.session_state[key] = default
 
 # ─── Helpers ────────────────────────────────────────────────────────────────────
-def step_status(steps: dict, key: str) -> str:
-    s = steps.get(key, "pending")
-    if s == "active":  return "dot-active"
-    if s == "done":    return "dot-done"
-    return "dot-pending"
+STEP_DEFS = [
+    ("audio",      "Audio Processing"),
+    ("transcript", "Transcription"),
+    ("title",      "Title Generation"),
+    ("summary",    "Summarisation"),
+    ("extract",    "Extraction"),
+    ("rag",        "RAG Engine"),
+]
 
-def render_step_bar(label: str, key: str, icon: str):
-    css = step_status(st.session_state.pipeline_steps, key)
-    st.markdown(f"""
-    <div class="status-bar">
-        <div class="status-dot {css}"></div>
-        <span>{icon} {label}</span>
-    </div>""", unsafe_allow_html=True)
+def render_stepper(steps: dict):
+    rows = ['<div class="stepper">']
+    for i, (key, label) in enumerate(STEP_DEFS, start=1):
+        s = steps.get(key, "pending")
+        dot_cls = "step-active" if s == "active" else ("step-done" if s == "done" else "")
+        label_cls = "on" if s != "pending" else ""
+        mark = "✓" if s == "done" else str(i)
+        rows.append(f"""
+        <div class="step-row">
+            <div class="step-dot {dot_cls}">{mark}</div>
+            <span class="step-label {label_cls}">{label}</span>
+        </div>""")
+    rows.append('</div>')
+    st.markdown("".join(rows), unsafe_allow_html=True)
 
 # ─── Sidebar ────────────────────────────────────────────────────────────────────
 with st.sidebar:
-    st.markdown('<div class="hero-title" style="font-size:1.6rem">🎬 AI<br>Video</div>', unsafe_allow_html=True)
-    st.markdown('<div class="hero-sub">Meeting Intelligence</div>', unsafe_allow_html=True)
-    st.markdown("---")
+    st.markdown("""
+    <div class="brand-row">
+        <div class="brand-mark">◆</div>
+        <div class="brand-word">Insight<span>Meet</span></div>
+    </div>
+    <div class="brand-tag">AI Meeting Intelligence</div>
+    """, unsafe_allow_html=True)
 
-    st.markdown('<span class="badge badge-purple">Input</span>', unsafe_allow_html=True)
-    source = st.text_input("YouTube URL or File Path", placeholder="https://youtube.com/watch?v=... or /path/to/file.mp4")
+    st.markdown('<div class="side-label">① Source</div>', unsafe_allow_html=True)
+    source = st.text_input("YouTube URL or File Path", placeholder="https://youtube.com/watch?v=... or /path/to/file.mp4", label_visibility="collapsed")
 
-    language = st.selectbox("Language", ["english", "hinglish"], index=0)
+    st.markdown('<div class="side-label">② Language</div>', unsafe_allow_html=True)
+    language = st.selectbox("Language", ["english", "hinglish"], index=0, label_visibility="collapsed")
 
-    run_btn = st.button("⚡  Analyse", use_container_width=True)
+    st.markdown('<div style="margin-top:1.1rem"></div>', unsafe_allow_html=True)
+    run_btn = st.button("Analyse Meeting  →", use_container_width=True)
 
     if st.session_state.pipeline_done:
-        st.markdown("---")
-        st.markdown('<span class="badge badge-green">Pipeline Status</span>', unsafe_allow_html=True)
-        for step, icon, label in [
-            ("audio",      "🔊", "Audio Processing"),
-            ("transcript", "📝", "Transcription"),
-            ("title",      "🏷️", "Title Generation"),
-            ("summary",    "📋", "Summarisation"),
-            ("extract",    "🔍", "Extraction"),
-            ("rag",        "🧠", "RAG Engine"),
-        ]:
-            render_step_bar(label, step, icon)
+        st.markdown('<div class="side-label">③ Pipeline Status</div>', unsafe_allow_html=True)
+        render_stepper(st.session_state.pipeline_steps)
 
-# ─── Main Area ──────────────────────────────────────────────────────────────────
-st.markdown('<div class="hero-title">AI Video Assistant</div>', unsafe_allow_html=True)
-st.markdown('<div class="hero-sub">Transcribe · Summarise · Chat with your meetings</div>', unsafe_allow_html=True)
-st.markdown("---")
+# ─── Main Area — Header ──────────────────────────────────────────────────────────
+status_label = "Idle"
+if st.session_state.processing:
+    status_label = "Processing"
+elif st.session_state.pipeline_done:
+    status_label = "Complete"
+
+st.markdown(f"""
+<div class="topbar">
+    <div>
+        <div class="eyebrow">Meeting Intelligence Suite</div>
+        <div class="headline">AI Video Assistant</div>
+        <div class="subhead">Transcribe, summarise, and hold a conversation with any meeting — powered by an end-to-end AI pipeline.</div>
+    </div>
+    <div class="status-pill"><span class="pulse"></span> {status_label}</div>
+</div>
+<hr class="hr-fade" />
+""", unsafe_allow_html=True)
 
 # ── Run Pipeline ────────────────────────────────────────────────────────────────
 if run_btn:
@@ -433,128 +465,143 @@ if run_btn:
             st.rerun()
 
         except Exception as e:
-            
+
             for k in ["audio", "transcript", "title", "summary", "extract", "rag"]:
                 if st.session_state.pipeline_steps.get(k) == "active":
                     st.session_state.pipeline_steps[k] = "pending"
 
             progress_placeholder.error(f"❌ {type(e).__name__}: {e}")
             st.exception(e)
-        
+
 # ── Results ──────────────────────────────────────────────────────────────────────
 if st.session_state.result:
     r = st.session_state.result
 
-    # Title banner
+    word_count = len(str(r["transcript"]).split())
+
+    # Session banner + stat chips
     st.markdown(f"""
-    <div class="card">
-        <div class="card-title">📌 Session Title</div>
-        <div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700;color:var(--text)">
-            {r['title']}
-        </div>
-    </div>""", unsafe_allow_html=True)
+    <div class="banner">
+        <div class="banner-eyebrow">Session Title</div>
+        <div class="banner-title">{r['title']}</div>
+    </div>
+    <div class="stat-row">
+        <div class="stat-chip gold"><div class="stat-label">Language</div><div class="stat-value">{language.title()}</div></div>
+        <div class="stat-chip emerald"><div class="stat-label">Transcript Length</div><div class="stat-value">{word_count:,} words</div></div>
+        <div class="stat-chip violet"><div class="stat-label">Chat Turns</div><div class="stat-value">{len(st.session_state.chat_history)//2}</div></div>
+    </div>
+    """, unsafe_allow_html=True)
 
-    # Top row: summary + transcript
-    col1, col2 = st.columns([3, 2], gap="medium")
+    st.markdown('<div style="margin-top:1.6rem"></div>', unsafe_allow_html=True)
 
-    with col1:
+    tab_summary, tab_actions, tab_decisions, tab_questions, tab_transcript, tab_chat = st.tabs(
+        ["📋  Summary", "✅  Action Items", "🔑  Key Decisions", "❓  Open Questions", "📝  Transcript", "💬  Chat"]
+    )
+
+    with tab_summary:
         st.markdown(f"""
         <div class="card">
-            <div class="card-title">📋 Summary</div>
+            <div class="card-title">📋 Executive Summary</div>
             <div class="card-content">{r['summary']}</div>
         </div>""", unsafe_allow_html=True)
 
-    with col2:
-        with st.expander("📝 Full Transcript", expanded=False):
-            st.markdown(f'<div class="transcript-box">{r["transcript"]}</div>', unsafe_allow_html=True)
-
-    # Second row: action items | decisions | questions
-    c1, c2, c3 = st.columns(3, gap="medium")
-
-    with c1:
+    with tab_actions:
         st.markdown(f"""
         <div class="card">
             <div class="card-title">✅ Action Items</div>
             <div class="card-content">{r['action_items']}</div>
         </div>""", unsafe_allow_html=True)
 
-    with c2:
+    with tab_decisions:
         st.markdown(f"""
         <div class="card">
             <div class="card-title">🔑 Key Decisions</div>
             <div class="card-content">{r['key_decisions']}</div>
         </div>""", unsafe_allow_html=True)
 
-    with c3:
+    with tab_questions:
         st.markdown(f"""
         <div class="card">
             <div class="card-title">❓ Open Questions</div>
             <div class="card-content">{r['open_questions']}</div>
         </div>""", unsafe_allow_html=True)
 
-    st.markdown("---")
+    with tab_transcript:
+        st.markdown(f'<div class="transcript-box">{r["transcript"]}</div>', unsafe_allow_html=True)
 
-    # ── RAG Chat ──────────────────────────────────────────────────────────────
-    st.markdown('<div style="font-family:\'Syne\',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:1rem">💬 Chat with your Meeting</div>', unsafe_allow_html=True)
+    with tab_chat:
+        st.markdown('<div class="side-label" style="margin-top:0">Chat with your meeting</div>', unsafe_allow_html=True)
 
-    # Chat history display
-    if st.session_state.chat_history:
-        chat_html = '<div class="chat-container">'
-        for msg in st.session_state.chat_history:
-            if msg["role"] == "user":
-                chat_html += f"""
-                <div class="chat-msg" style="align-items:flex-end">
-                    <span class="chat-label user-label">You</span>
-                    <div class="chat-bubble user-bubble">{msg['content']}</div>
-                </div>"""
-            else:
-                chat_html += f"""
-                <div class="chat-msg" style="align-items:flex-start">
-                    <span class="chat-label bot-label">🤖 Assistant</span>
-                    <div class="chat-bubble bot-bubble">{msg['content']}</div>
-                </div>"""
-        chat_html += '</div>'
-        st.markdown(chat_html, unsafe_allow_html=True)
-    else:
-        st.markdown("""
-        <div class="card" style="text-align:center;padding:2rem">
-            <div style="font-size:2rem;margin-bottom:0.5rem">💬</div>
-            <div style="color:var(--text-muted);font-size:0.85rem">Ask anything about your meeting transcript</div>
-        </div>""", unsafe_allow_html=True)
+        if st.session_state.chat_history:
+            chat_html = '<div class="chat-container">'
+            for msg in st.session_state.chat_history:
+                if msg["role"] == "user":
+                    chat_html += f"""
+                    <div class="chat-msg me">
+                        <div class="chat-avatar avatar-me">You</div>
+                        <div class="chat-bubble bubble-me">{msg['content']}</div>
+                    </div>"""
+                else:
+                    chat_html += f"""
+                    <div class="chat-msg">
+                        <div class="chat-avatar avatar-bot">AI</div>
+                        <div class="chat-bubble bubble-bot">{msg['content']}</div>
+                    </div>"""
+            chat_html += '</div>'
+            st.markdown(chat_html, unsafe_allow_html=True)
+        else:
+            st.markdown("""
+            <div class="card" style="text-align:center;padding:2.2rem">
+                <div style="font-size:1.8rem;margin-bottom:0.5rem">💬</div>
+                <div style="color:var(--text-muted);font-size:0.85rem">Ask anything about your meeting transcript</div>
+            </div>""", unsafe_allow_html=True)
 
-    # Chat input
-    chat_col1, chat_col2 = st.columns([5, 1], gap="small")
-    with chat_col1:
-        user_input = st.text_input("Your question", placeholder="What were the main decisions made?", label_visibility="collapsed")
-    with chat_col2:
-        send_btn = st.button("Send →", use_container_width=True)
+        chat_col1, chat_col2 = st.columns([5, 1], gap="small")
+        with chat_col1:
+            user_input = st.text_input("Your question", placeholder="What were the main decisions made?", label_visibility="collapsed")
+        with chat_col2:
+            send_btn = st.button("Send →", use_container_width=True)
 
-    if send_btn and user_input.strip():
-        with st.spinner("Thinking…"):
-            answer = ask_question(r["rag_chain"], user_input.strip())
-        st.session_state.chat_history.append({"role": "user",      "content": user_input.strip()})
-        st.session_state.chat_history.append({"role": "assistant", "content": answer})
-        st.rerun()
-
-    if st.session_state.chat_history:
-        if st.button("🗑️ Clear Chat", type="secondary"):
-            st.session_state.chat_history = []
+        if send_btn and user_input.strip():
+            with st.spinner("Thinking…"):
+                answer = ask_question(r["rag_chain"], user_input.strip())
+            st.session_state.chat_history.append({"role": "user",      "content": user_input.strip()})
+            st.session_state.chat_history.append({"role": "assistant", "content": answer})
             st.rerun()
+
+        if st.session_state.chat_history:
+            if st.button("🗑️ Clear Chat", type="secondary"):
+                st.session_state.chat_history = []
+                st.rerun()
 
 else:
     # Empty state
-    st.markdown("""
-    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5rem 2rem;text-align:center">
-        <div style="font-size:4rem;margin-bottom:1rem">🎬</div>
-        <div style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700;color:var(--text);margin-bottom:0.5rem">
-            Ready to Analyse
-        </div>
-        <div style="color:var(--text-muted);font-size:0.85rem;max-width:380px;line-height:1.7">
-            Paste a YouTube URL or local file path in the sidebar, choose your language, and hit <strong>Analyse</strong> to get started.
-        </div>
-        <div style="margin-top:2rem;display:flex;gap:1rem;flex-wrap:wrap;justify-content:center">
-            <span class="badge badge-purple">Transcription</span>
-            <span class="badge badge-cyan">Summarisation</span>
-            <span class="badge badge-green">RAG Chat</span>
-        </div>
-    </div>""", unsafe_allow_html=True)
+    st.markdown('<div style="margin-top:1rem"></div>', unsafe_allow_html=True)
+    e1, e2, e3 = st.columns(3, gap="medium")
+    with e1:
+        st.markdown("""
+        <div class="how-card">
+            <div class="how-num">1</div>
+            <div class="how-title">Paste a source</div>
+            <div class="how-body">Drop a YouTube URL or a local file path into the sidebar.</div>
+        </div>""", unsafe_allow_html=True)
+    with e2:
+        st.markdown("""
+        <div class="how-card">
+            <div class="how-num">2</div>
+            <div class="how-title">Run the analysis</div>
+            <div class="how-body">Choose a language and hit Analyse — transcription, summary and extraction happen automatically.</div>
+        </div>""", unsafe_allow_html=True)
+    with e3:
+        st.markdown("""
+        <div class="how-card">
+            <div class="how-num">3</div>
+            <div class="how-title">Chat with it</div>
+            <div class="how-body">Ask follow-up questions and get answers grounded in the transcript via RAG.</div>
+        </div>""", unsafe_allow_html=True)
+
+    st.markdown('<div style="margin-top:1.6rem;display:flex;gap:0.6rem;flex-wrap:wrap">'
+                '<span class="badge badge-gold">Transcription</span>'
+                '<span class="badge badge-emerald">Summarisation</span>'
+                '<span class="badge badge-violet">RAG Chat</span>'
+                '</div>', unsafe_allow_html=True)
