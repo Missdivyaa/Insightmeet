@@ -371,7 +371,16 @@ with st.sidebar:
     """, unsafe_allow_html=True)
 
     st.markdown('<div class="side-label">① Source</div>', unsafe_allow_html=True)
-    source = st.text_input("YouTube URL or File Path", placeholder="https://youtube.com/watch?v=... or /path/to/file.mp4", label_visibility="collapsed")
+    source = st.text_input(
+        "YouTube URL or File Path",
+        placeholder="https://youtube.com/watch?v=...",
+        label_visibility="collapsed",
+    )
+    uploaded_file = st.file_uploader(
+        "Or upload audio/video",
+        type=["mp4", "mp3", "wav", "m4a", "webm", "mkv", "mov"],
+        label_visibility="collapsed",
+    )
 
     st.markdown('<div class="side-label">② Language</div>', unsafe_allow_html=True)
     language = st.selectbox("Language", ["english", "hinglish"], index=0, label_visibility="collapsed")
@@ -404,8 +413,16 @@ st.markdown(f"""
 
 # ── Run Pipeline ────────────────────────────────────────────────────────────────
 if run_btn:
-    if not source.strip():
-        st.error("Please enter a YouTube URL or file path.")
+    resolved_source = source.strip()
+    if uploaded_file is not None:
+        upload_path = os.path.join("downloads", uploaded_file.name)
+        os.makedirs("downloads", exist_ok=True)
+        with open(upload_path, "wb") as f:
+            f.write(uploaded_file.getbuffer())
+        resolved_source = upload_path
+
+    if not resolved_source:
+        st.error("Please enter a YouTube URL or upload a file.")
     else:
         st.session_state.pipeline_done = False
         st.session_state.result = None
@@ -423,7 +440,7 @@ if run_btn:
 
             # Audio
             update_step("audio", "active")
-            chunks = process_input(source)
+            chunks = process_input(resolved_source)
             update_step("audio", "done")
 
             # Transcription
@@ -479,7 +496,14 @@ if run_btn:
                 if st.session_state.pipeline_steps.get(k) == "active":
                     st.session_state.pipeline_steps[k] = "pending"
 
-            progress_placeholder.error(f"❌ {type(e).__name__}: {e}")
+            err_text = str(e)
+            if "403" in err_text or type(e).__name__ == "DownloadError":
+                progress_placeholder.error(
+                    "YouTube blocked the download from this cloud server (403). "
+                    "Download the video on your PC and upload the file in the sidebar instead."
+                )
+            else:
+                progress_placeholder.error(f"❌ {type(e).__name__}: {e}")
             st.exception(e)
 
 # ── Results ──────────────────────────────────────────────────────────────────────

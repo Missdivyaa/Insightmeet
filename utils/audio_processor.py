@@ -17,21 +17,25 @@ class SilentLogger:
         pass
 
 
-def download_youtube_audio(url: str) -> str:
-    output_path = os.path.join(DOWNLOAD_DIR, "%(id)s.%(ext)s")
-
-    ydl_opts = {
+def _base_ydl_opts(output_path: str) -> dict:
+    return {
         "format": "bestaudio/best",
         "outtmpl": output_path,
-
         "restrictfilenames": True,
-
         "quiet": True,
         "no_warnings": True,
         "noprogress": True,
-
         "logger": SilentLogger(),
-
+        "retries": 3,
+        "fragment_retries": 3,
+        "socket_timeout": 30,
+        "http_headers": {
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/131.0.0.0 Safari/537.36"
+            ),
+        },
         "postprocessors": [
             {
                 "key": "FFmpegExtractAudio",
@@ -41,13 +45,66 @@ def download_youtube_audio(url: str) -> str:
         ],
     }
 
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+
+def _download_with_opts(url: str, opts: dict) -> str:
+    with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(url, download=True)
-
         filename = ydl.prepare_filename(info)
-        filename = os.path.splitext(filename)[0] + ".wav"
+        return os.path.splitext(filename)[0] + ".wav"
 
-    return filename
+
+def download_youtube_audio(url: str) -> str:
+    output_path = os.path.join(DOWNLOAD_DIR, "%(id)s.%(ext)s")
+
+    # Try multiple YouTube client strategies (403 fixes for cloud/datacenter IPs).
+    strategies = [
+        {
+            "extractor_args": {
+                "youtube": {
+                    "player_client": ["default", "web"],
+                    "player_js_version": "actual",
+                }
+            },
+            "js_runtimes": {"node": {}},
+        },
+        {
+            "extractor_args": {
+                "youtube": {
+                    "player_client": ["default", "-android_sdkless"],
+                }
+            },
+        },
+        {
+            "extractor_args": {
+                "youtube": {
+                    "player_client": ["tv", "web"],
+                }
+            },
+        },
+        {
+            "extractor_args": {
+                "youtube": {
+                    "player_client": ["ios"],
+                }
+            },
+        },
+    ]
+
+    last_error = None
+    for strategy in strategies:
+        opts = {**_base_ydl_opts(output_path), **strategy}
+        try:
+            return _download_with_opts(url, opts)
+        except yt_dlp.utils.DownloadError as exc:
+            last_error = exc
+            continue
+        except Exception as exc:
+            last_error = exc
+            continue
+
+    if last_error is not None:
+        raise last_error
+    raise RuntimeError("YouTube download failed for an unknown reason.")
 
 
 def convert_to_wav(input_path: str) -> str:
@@ -70,12 +127,9 @@ def chunk_audio(wav_path: str, chunk_minutes: int = 10) -> list:
     chunks = []
 
     for i, start in enumerate(range(0, len(audio), chunk_ms)):
-        chunk = audio[start:start + chunk_ms]
+        chunk = audio[start : start + chunk_ms]
 
-        chunk_path = os.path.join(
-            DOWNLOAD_DIR,
-            f"chunk_{i}.wav"
-        )
+        chunk_path = os.path.join(DOWNLOAD_DIR, f"chunk_{i}.wav")
 
         chunk.export(chunk_path, format="wav")
         chunks.append(chunk_path)
