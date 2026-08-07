@@ -1,5 +1,6 @@
 import streamlit as st
 
+import os
 import time
 from dotenv import load_dotenv
 from utils.audio_processor import process_input
@@ -17,6 +18,14 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
+
+# Streamlit Cloud secrets → environment variables for core modules
+try:
+    for _key in ("MISTRAL_API_KEY", "WHISPER_MODEL", "SARVAM_API_KEY", "SARVAM_STT_MODEL"):
+        if _key in st.secrets:
+            os.environ.setdefault(_key, str(st.secrets[_key]))
+except Exception:
+    pass
 
 # ─── Custom CSS ─────────────────────────────────────────────────────────────────
 st.markdown("""
